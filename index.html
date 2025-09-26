@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mini Game Nấm Lùn</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #87CEEB;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+    #game {
+      width: 800px;
+      height: 400px;
+      margin: 30px auto;
+      background: #cceabb;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid #000;
+    }
+    #player {
+      position: absolute;
+      bottom: 50px;
+      left: 50px;
+      width: 60px;
+      height: 60px;
+      background: url("ecc0e8b3-3094-4d68-9a09-e356f8191d45.png") no-repeat center;
+      background-size: contain;
+    }
+    #obstacle {
+      position: absolute;
+      bottom: 50px;
+      right: -60px;
+      width: 60px;
+      height: 60px;
+      background: red;
+    }
+    #score {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <div id="player"></div>
+    <div id="obstacle"></div>
+    <div id="score">Score: 0</div>
+  </div>
+
+  <script>
+    const player = document.getElementById("player");
+    const obstacle = document.getElementById("obstacle");
+    const scoreText = document.getElementById("score");
+    let jumping = false;
+    let score = 0;
+
+    // Jump
+    document.body.addEventListener("keydown", function(e) {
+      if (e.code === "Space" && !jumping) {
+        jumping = true;
+        let up = 0;
+        const jumpInterval = setInterval(() => {
+          if (up >= 120) {
+            clearInterval(jumpInterval);
+            const downInterval = setInterval(() => {
+              if (up <= 0) {
+                clearInterval(downInterval);
+                jumping = false;
+              } else {
+                up -= 5;
+                player.style.bottom = 50 + up + "px";
+              }
+            }, 20);
+          } else {
+            up += 5;
+            player.style.bottom = 50 + up + "px";
+          }
+        }, 20);
+      }
+    });
+
+    // Obstacle moving
+    function moveObstacle() {
+      let obsX = 800;
+      obstacle.style.right = -60 + "px";
+      const obsInterval = setInterval(() => {
+        obsX -= 5;
+        obstacle.style.right = (800 - obsX) + "px";
+
+        // Collision detection
+        const playerRect = player.getBoundingClientRect();
+        const obsRect = obstacle.getBoundingClientRect();
+        if (
+          playerRect.left < obsRect.right &&
+          playerRect.right > obsRect.left &&
+          playerRect.top < obsRect.bottom &&
+          playerRect.bottom > obsRect.top
+        ) {
+          alert("Game Over! Score: " + score);
+          score = 0;
+          scoreText.textContent = "Score: " + score;
+          clearInterval(obsInterval);
+          moveObstacle();
+        }
+
+        // Score
+        if (obsX < 0) {
+          clearInterval(obsInterval);
+          score++;
+          scoreText.textContent = "Score: " + score;
+          setTimeout(moveObstacle, 1000);
+        }
+      }, 20);
+    }
+
+    moveObstacle();
+  </script>
+</body>
+</html>
